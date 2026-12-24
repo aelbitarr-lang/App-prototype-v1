@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f3f1eb" />
+  <title>Ahmed Elbitarr — Interactive Portfolio</title>
+  <meta name="description" content="Ahmed Elbitarr — Sales Specialist, Business Development and Client Relations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper:#f3f1eb; --ink:#303a35; --muted:#78827b; --sage:#aebbb0;
+      --line:rgba(48,58,53,.13); --panel:rgba(249,248,244,.88);
+    }
+    * { box-sizing:border-box }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; background:var(--paper); color:var(--ink); font-family:"DM Sans",sans-serif; }
+    body:after { content:""; position:fixed; inset:0; pointer-events:none; opacity:.18; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"); }
+    #scene { position:fixed; inset:0; }
+    canvas { display:block; width:100%; height:100%; }
+    .topbar { position:fixed; z-index:3; top:26px; left:5vw; right:5vw; display:flex; justify-content:space-between; align-items:center; pointer-events:none; }
+    .brand { font-size:12px; font-weight:700; letter-spacing:.16em; text-transform:uppercase; pointer-events:auto; }
+    .topnav { display:flex; gap:22px; pointer-events:auto; }
+    .topnav button,.text-button { border:0; background:none; color:var(--ink); font:500 11px "DM Sans"; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; padding:8px 0; }
+    .topnav button:hover,.text-button:hover { color:#829488; }
+    .intro { position:fixed; z-index:2; left:8vw; top:25%; width:min(390px,40vw); pointer-events:none; }
+    .eyebrow { color:#77847b; font-size:10px; letter-spacing:.22em; text-transform:uppercase; font-weight:700; }
+    h1 { font:500 clamp(42px,6vw,78px)/.98 "Playfair Display",serif; letter-spacing:-.045em; margin:18px 0 16px; }
+    .intro p { max-width:340px; color:#68746d; font-size:14px; line-height:1.8; margin:0; }
+    .intro .hint { margin-top:28px; display:flex; align-items:center; gap:10px; font-size:10px; color:#89938d; letter-spacing:.12em; text-transform:uppercase; }
+    .dot { width:6px; height:6px; border-radius:50%; background:#8fa395; box-shadow:0 0 0 5px rgba(143,163,149,.13); }
+    .bottom-note { position:fixed; z-index:2; bottom:28px; left:5vw; color:#89928b; font-size:10px; letter-spacing:.14em; text-transform:uppercase; }
+    .coordinates { position:fixed; z-index:2; bottom:28px; right:5vw; color:#89928b; font-size:10px; letter-spacing:.12em; }
+    .panel { position:fixed; z-index:4; right:5vw; top:50%; transform:translateY(-50%) translateX(20px); width:min(350px,88vw); padding:25px; background:var(--panel); border:1px solid rgba(255,255,255,.75); box-shadow:0 20px 70px rgba(42,54,46,.12); backdrop-filter:blur(18px); opacity:0; visibility:hidden; transition:.35s ease; }
+    .panel.open { opacity:1; visibility:visible; transform:translateY(-50%) translateX(0); }
+    .panel .close { float:right; border:0; background:none; font-size:20px; color:#77827a; cursor:pointer; }
+    .panel .num { font-size:10px; letter-spacing:.18em; color:#87968a; text-transform:uppercase; }
+    .panel h2 { font:500 32px "Playfair Display",serif; margin:14px 0 10px; }
+    .panel p { font-size:13px; line-height:1.8; color:#68746d; margin:0 0 14px; }
+    .panel ul { padding-left:17px; margin:10px 0 0; color:#59665e; font-size:12px; line-height:2; }
+    .panel .tag { display:inline-block; margin:4px 4px 0 0; border:1px solid var(--line); border-radius:30px; padding:6px 9px; font-size:10px; color:#65736a; }
+    .help { position:fixed; z-index:2; right:5vw; bottom:65px; font-size:10px; color:#929b94; text-align:right; line-height:1.7; }
+    .detail-heading { margin:18px 0 8px; color:#87968a; font-size:10px; letter-spacing:.16em; text-transform:uppercase; }
+    .job-meta { color:#879188; font-size:11px; line-height:1.7; margin:5px 0 8px; }
+    .metric-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+    .metric { padding:10px; border:1px solid var(--line); border-radius:10px; }
+    .metric strong { display:block; font-size:13px; margin-bottom:5px; }
+    .metric span { display:block; font-size:10px; line-height:1.55; color:#77827a; }
+    .contact-links { display:grid; gap:10px; margin-top:16px; }
+    .contact-links a { color:#52685a; font-size:13px; text-decoration:none; border-bottom:1px solid var(--line); padding:8px 0; }
+    .contact-links a:hover { color:#263b2e; }
+    .panel { max-height:78vh; overflow:auto; }
+    .mobile-menu { display:none; }
+    @media(max-width:700px) {
+      .topbar { top:18px; left:6vw; right:6vw; }
+      .topnav { display:flex; position:absolute; top:36px; left:0; right:0; gap:14px; overflow-x:auto; padding:4px 0 8px; }
+      .topnav button { white-space:nowrap; font-size:9px; }
+      .topbar { align-items:flex-start; }
+      .intro { top:22%; }
+      .intro { left:7vw; top:14%; width:75vw; }
+      h1 { font-size:52px; margin:12px 0; }
+      .intro p { font-size:12px; max-width:270px; }
+      .intro .hint { margin-top:15px; }
+      .panel { top:auto; bottom:16px; right:5vw; transform:translateY(20px); width:90vw; max-height:58vh; overflow:auto; }
+      .panel.open { transform:translateY(0); }
+      .panel h2 { font-size:27px; }
+      .bottom-note { bottom:14px; left:6vw; font-size:8px; }
+      .coordinates,.help { display:none; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { transition:none!important; } }
+  </style>
+</head>
+<body>
+  <div id="scene" aria-label="Interactive 3D portfolio world"></div>
+  <header class="topbar">
+    <div class="brand">AE <span style="color:#94a99a">/</span> PORTFOLIO</div>
+    <nav class="topnav" aria-label="Main navigation">
+      <button data-area="identity">Identity</button>
+      <button data-area="expertise">Skills</button>
+      <button data-area="journey">Journey</button>
+      <button data-area="work">Projects</button>
+      <button data-area="contact">Contact</button>
+    </nav>
+  </header>
+  <main class="intro">
+    <div class="eyebrow">A personal digital world</div>
+    <h1>Ahmed<br>Elbitarr<span style="color:#9bad9f">.</span></h1>
+    <p>Building relationships. Creating opportunities.<br>Sales specialist with experience across B2B, real estate and retail.</p>
+    <div class="hint"><span class="dot"></span> Select a structure to explore</div>
+  </main>
+  <div class="bottom-note">Independent thinking · Meaningful connections</div>
+  <div class="coordinates">SCROLL TO ZOOM&nbsp;&nbsp; / &nbsp;&nbsp;DRAG TO EXPLORE</div>
+  <div class="help">Explore the floating spaces<br>Each structure holds a chapter</div>
+  <aside class="panel" id="panel" aria-live="polite">
+    <button class="close" id="close" aria-label="Close">×</button>
+    <div class="num" id="panelNum">01 / IDENTITY</div>
+    <h2 id="panelTitle">My Identity</h2>
+    <p id="panelText"></p>
+    <div id="panelTags"></div>
+    <ul id="panelList"></ul>
+  </aside>
+
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { portfolioData } from './portfolioData.js';
+
+    const mount = document.getElementById('scene');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f3f1eb');
+    scene.fog = new THREE.Fog('#f3f1eb', 13, 28);
+
+    const camera = new THREE.PerspectiveCamera(34, innerWidth/innerHeight, .1, 100);
+    camera.position.set(9, 8, 12);
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:false });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    mount.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = .055;
+    controls.minDistance = 8; controls.maxDistance = 19;
+    controls.maxPolarAngle = Math.PI * .49; controls.minPolarAngle = .22;
+    controls.target.set(0, .4, 0);
+    controls.autoRotate = true; controls.autoRotateSpeed = .35;
+
+    scene.add(new THREE.HemisphereLight('#ffffff','#aab5aa',2.0));
+    const sun = new THREE.DirectionalLight('#fff8e9',3.0);
+    sun.position.set(-5,10,7); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+    scene.add(sun);
+
+    const mats = {
+      ground:new THREE.MeshStandardMaterial({color:'#dfe4dc', roughness:.95}),
+      side:new THREE.MeshStandardMaterial({color:'#b8c4b8', roughness:.9}),
+      white:new THREE.MeshStandardMaterial({color:'#f8f7f1', roughness:.8}),
+      sage:new THREE.MeshStandardMaterial({color:'#aebdb0', roughness:.85}),
+      dark:new THREE.MeshStandardMaterial({color:'#56665c', roughness:.8}),
+      sand:new THREE.MeshStandardMaterial({color:'#d4c8b6', roughness:.9}),
+      glass:new THREE.MeshStandardMaterial({color:'#dce6df', roughness:.25, metalness:.05, transparent:true, opacity:.72})
+    };
+    const world = new THREE.Group(); scene.add(world);
+    const clickable = [];
+    function box(parent, x,y,z, sx,sy,sz, mat, name) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat);
+      mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true;
+      if(name){ mesh.userData.area=name; clickable.push(mesh); }
+      parent.add(mesh); return mesh;
+    }
+    // Floating island foundation
+    const island = new THREE.Mesh(new THREE.CylinderGeometry(5.5,4.7,1.0,9,1),mats.ground);
+    island.position.y=-.55; island.rotation.y=.18; island.castShadow=true; island.receiveShadow=true; world.add(island);
+    const underside = new THREE.Mesh(new THREE.CylinderGeometry(4.7,3.2,1.25,9),mats.side);
+    underside.position.y=-1.55; underside.rotation.y=.18; underside.castShadow=true; world.add(underside);
+    // Main central pavilion
+    box(world,0,.12,0,2.25,.28,1.8,mats.white);
+    box(world,0,.95,0,1.55,1.35,1.15,mats.glass,'identity');
+    box(world,0,1.68,0,1.9,.12,1.5,mats.white);
+    // Floating pathways and five distinct platforms
+    const areas = [
+      {id:'identity',x:0,z:0,title:'Identity & Hero',num:'01 / IDENTITY'},
+      {id:'expertise',x:-3.15,z:-1.45,title:'Expertise & Skills',num:'02 / EXPERTISE'},
+      {id:'journey',x:2.9,z:-1.55,title:'Professional Journey',num:'03 / JOURNEY'},
+      {id:'work',x:-2.75,z:2.15,title:'Case Studies',num:'04 / CASE STUDIES'},
+      {id:'contact',x:2.9,z:2.0,title:'Let’s Connect',num:'05 / CONTACT'}
+    ];
+    // Platforms, blocks, arches and decorative markers
+    areas.forEach((a,i)=>{
+      if(a.id!=='identity'){
+        const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.12,.95,.22,32), i%2?mats.sand:mats.white);
+        platform.position.set(a.x,-.02,a.z); platform.castShadow=true; platform.receiveShadow=true; world.add(platform);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(.22,.38,.85,8),mats.side);
+        stem.position.set(a.x,-.53,a.z); stem.castShadow=true; world.add(stem);
+        const marker = new THREE.Mesh(new THREE.SphereGeometry(.12,18,18),mats.dark);
+        marker.position.set(a.x,.28,a.z); marker.userData.area=a.id; clickable.push(marker); world.add(marker);
+      }
+      const arch = new THREE.Group(); arch.position.set(a.x,0,a.z);
+      if(a.id!=='identity'){
+        box(arch,-.63,.65,0,.12,1.25,.16,mats.sage,a.id);
+        box(arch,.63,.65,0,.12,1.25,.16,mats.sage,a.id);
+        box(arch,0,1.27,0,1.35,.12,.16,mats.white,a.id);
+      }
+      world.add(arch);
+    });
+    // connecting bridges
+    function bridge(x1,z1,x2,z2){
+      const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+      const b=box(world,(x1+x2)/2,-.02,(z1+z2)/2,len,.10,.24,mats.sage);
+      b.rotation.y=-Math.atan2(dz,dx);
+    }
+    bridge(0,0,-3.15,-1.45); bridge(0,0,2.9,-1.55);
+    bridge(0,0,-2.75,2.15); bridge(0,0,2.9,2.0);
+    // small abstract trees / sculptures
+    for(let i=0;i<14;i++){
+      const angle=i/14*Math.PI*2, r=4.65;
+      const x=Math.cos(angle)*r,z=Math.sin(angle)*r;
+      const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.45,6),mats.dark);
+      trunk.position.set(x,.05,z); world.add(trunk);
+      const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.22,0),mats.sage);
+      crown.position.set(x,.34,z); crown.scale.y=1.25; world.add(crown);
+    }
+    // subtle floating spheres
+    for(let i=0;i<9;i++){
+      const s=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),mats.dark);
+      const a=i*2.4; s.position.set(Math.cos(a)*6,1.5+(i%3)*.55,Math.sin(a)*5.5); world.add(s);
+    }
+
+    const panel=document.getElementById('panel');
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    document.querySelector('.eyebrow').textContent = portfolioData.hero.status;
+    document.querySelector('.intro h1').innerHTML = `${escapeHTML(portfolioData.header.name).replace(' ', '<br>')}<span style="color:#9bad9f">.</span>`;
+    document.querySelector('.intro p').textContent = portfolioData.header.tagline;
+    const listHTML = items => `<ul>${items.map(item=>`<li>${escapeHTML(item)}</li>`).join('')}</ul>`;
+    const tagsHTML = items => items.map(item=>`<span class="tag">${escapeHTML(item)}</span>`).join('');
+    const sectionHTML = (heading, body) => `<h3 class="detail-heading">${heading}</h3>${body}`;
+
+    function renderArea(id){
+      const num = areas.find(v=>v.id===id)?.num || '';
+      let title='', intro='', body='';
+      if(id==='identity'){
+        const h=portfolioData.header, hero=portfolioData.hero;
+        title=h.name; intro=`<strong>${escapeHTML(hero.status)}</strong><br>${escapeHTML(hero.locationEducation)}<br><br>${escapeHTML(h.tagline)}<br><br>${escapeHTML(hero.summary)}`;
+        body=sectionHTML('FOCUS',tagsHTML(h.specialties)) + sectionHTML('PROFESSIONAL METRICS',`<div class="metric-grid">${hero.metrics.map(m=>`<div class="metric"><strong>${escapeHTML(m.value)}</strong><span>${escapeHTML(m.label)}</span></div>`).join('')}</div>`);
+      } else if(id==='expertise'){
+        title='Expertise & Skills'; intro='A practical combination of commercial execution, reporting and workflow tools.';
+        body=portfolioData.skillCategories.map(cat=>sectionHTML(escapeHTML(cat.name),tagsHTML(cat.skills))).join('');
+      } else if(id==='journey'){
+        title='Professional Journey'; intro='Six roles across commercial sales, real estate, retail operations and finance operations.';
+        body=portfolioData.experience.map((job,i)=>sectionHTML(`${String(i+1).padStart(2,'0')} · ${escapeHTML(job.company)}`,`<div class="job-meta">${escapeHTML(job.role)} · ${escapeHTML(job.period)}<br>${escapeHTML(job.sector)}</div>${listHTML(job.responsibilities)}`)).join('') + sectionHTML('EDUCATION',portfolioData.education.map(e=>`<p><strong>${escapeHTML(e.degree)}</strong><br>${escapeHTML(e.institution)} · ${escapeHTML(e.graduationYear)}</p>`).join(''));
+      } else if(id==='work'){
+        title='Selected Case Studies'; intro='Explore four projects spanning CRM tooling, sales analytics, commercial strategy and a B2B market launch.';
+        body=portfolioData.projects.map(project=>sectionHTML(`${project.number} · ${escapeHTML(project.title)}`,`<div class="job-meta">${escapeHTML(project.role)} · ${escapeHTML(project.category)}</div><p>${escapeHTML(project.description)}</p><p>${escapeHTML(project.fullDescription)}</p>${sectionHTML('KEY FEATURES',listHTML(project.features))}${sectionHTML('TOOLS',tagsHTML(project.tools))}<div class="metric-grid">${project.stats.map(st=>`<div class="metric"><strong>${escapeHTML(st.value)}</strong><span>${escapeHTML(st.label)}</span></div>`).join('')}</div>`)).join('');
+      } else if(id==='contact'){
+        const c=portfolioData.contact;
+        title='Let’s Connect'; intro=escapeHTML(c.headline)+'<br><br>'+escapeHTML(c.subtext);
+        body=`<div class="contact-links"><a href="mailto:${encodeURIComponent(c.email)}">${escapeHTML(c.email)}</a><a href="tel:${escapeHTML(c.phone.replace(/\s/g,''))}">${escapeHTML(c.phone)}</a><a href="${escapeHTML(c.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a><a href="${escapeHTML(c.linkedin)}" target="_blank" rel="noopener">LinkedIn</a></div>`;
+      }
+      document.getElementById('panelNum').textContent=num;
+      document.getElementById('panelTitle').textContent=title;
+      document.getElementById('panelText').innerHTML=intro;
+      document.getElementById('panelTags').innerHTML='';
+      document.getElementById('panelList').innerHTML=body;
+      panel.classList.add('open');
+      controls.autoRotate=false;
+      const area=areas.find(v=>v.id===id);
+      if(area) controls.target.set(area.x,.55,area.z);
+    }
+    function openArea(id){ renderArea(id); }
+    document.getElementById('close').addEventListener('click',()=>{panel.classList.remove('open');controls.target.set(0,.4,0);controls.autoRotate=true;});
+    document.querySelectorAll('[data-area]').forEach(b=>b.addEventListener('click',()=>openArea(b.dataset.area)));
+    const raycaster=new THREE.Raycaster(), pointer=new THREE.Vector2();
+    renderer.domElement.addEventListener('pointerdown',e=>{
+      pointer.x=(e.clientX/innerWidth)*2-1; pointer.y=-(e.clientY/innerHeight)*2+1;
+      raycaster.setFromCamera(pointer,camera);
+      const hit=raycaster.intersectObjects(clickable,true)[0];
+      if(hit){ const id=hit.object.userData.area; if(id)openArea(id); }
+    });
+    renderer.domElement.addEventListener('pointermove',e=>{
+      pointer.x=(e.clientX/innerWidth)*2-1; pointer.y=-(e.clientY/innerHeight)*2+1;
+      raycaster.setFromCamera(pointer,camera);
+      const hit=raycaster.intersectObjects(clickable,true)[0];
+      renderer.domElement.style.cursor=hit?'pointer':'grab';
+    });
+    const clock=new THREE.Clock();
+    function animate(){
+      requestAnimationFrame(animate);
+      const t=clock.getElapsedTime();
+      world.position.y=Math.sin(t*.45)*.045;
+      controls.update(); renderer.render(scene,camera);
+    }
+    animate();
+    addEventListener('resize',()=>{
+      camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+    });
+  </script>
+</body>
+</html>
